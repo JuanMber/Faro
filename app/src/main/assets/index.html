@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faro · Recibir archivos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f2;color:#12383e;font:17px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{width:min(680px,92%);margin:clamp(24px,8vh,100px) auto}
+header,.file{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:36px;font-size:26px;font-weight:750;letter-spacing:-1px}
+header span{font-size:14px;letter-spacing:0;padding:7px 14px;border-radius:20px;background:#d6f1e4;color:#116256}
+section{position:relative;overflow:hidden;padding:32px;background:#103e44;color:#fff;border-radius:28px;margin-bottom:18px}
+svg{position:absolute;height:100%;right:0;bottom:0}
+h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1.6px;margin:6px 0 0}
+label{color:#8fe8cd;font-size:13px;font-weight:700;letter-spacing:1.75px}
+a{display:block;color:inherit;text-decoration:none}
+.file{background:white;border:1px solid #dfe7df;padding:20px 22px;border-radius:20px;margin-top:10px;font-weight:600}
+.file span{overflow-wrap:anywhere;min-width:0}
+small,p{display:block;color:#50666b;font-weight:400;font-size:15px}
+small{margin-top:4px}
+strong,.all{padding:12px 20px;border-radius:14px;text-align:center;background:#00685d;color:white;font-size:16px;font-weight:600}
+.all{padding:16px;margin-bottom:18px}
+a:active,a:hover{filter:brightness(.93)}
+p{padding:6px}
+@media(max-width:520px){.file{display:grid;grid-template-columns:100%}section{padding:22px}svg{right:-40px}header{margin-bottom:20px}}
+</style>
+<main>
+<header>Faro<span>● &nbsp;Wi-Fi local</span></header>
+<section>
+<svg viewBox="0 0 175 155" aria-hidden="true">
+<circle cx="112" cy="68" r="52" fill="#22605f"/>
+<path fill="#ffd476" d="M92 48L4 22V72L92 53ZM119 48L175 30V65L119 53Z"/>
+<path fill="white" d="M88 42L105 29L122 42ZM88 61H122V67H117L124 128H86L93 67H88Z"/>
+<path fill="#ffd476" d="M97 46H113V57H97Z"/>
+<path fill="#04a48c" d="M92 79L118 69L120 85L90 96ZM89 107L121 96L123 113L87 124Z"/>
+<path fill="#64d8b8" d="M0 155Q29 107 92 123T175 110V155Z"/>
+<path fill="#008477" d="M38 155Q80 125 110 140T175 125V155Z"/>
+</svg>
+<label>DESDE ANDROID</label><h1>{{count}}</h1>
+</section>
+{{zip}}
+{{rows}}
+<p>Busca las descargas en <b>Archivos → Descargas</b>. Si recibes un ZIP, tócalo para abrirlo. Mantén la sesión de Faro activa en el móvil hasta que termine la descarga.</p>
+</main>
+</html>
