@@ -201,6 +201,10 @@ public final class MainActivity extends Activity {
             button("Compartir " + SharedFile.countText(pending.getItemCount()), true, v -> start());
             button("Cancelar", false, v -> pending = null);
         }
+        if (pending == null) {
+            button("Buscar actualizaciones", false,
+                    v -> startActivity(new Intent(this, UpdateActivity.class)));
+        }
         label("Solo en redes de confianza", 15, INK, true, 26);
         label("El enlace es temporal. Quien tenga el QR en tu red podrá descargar la selección. La conexión HTTP no está cifrada.", 14, MUTED, false, 5);
     }
