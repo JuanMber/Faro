@@ -4,11 +4,11 @@ Pasa documentos, fotos, vídeos y otros archivos desde Android al iPad por la Wi
 
 ## Instalación y actualizaciones
 
-Descarga el APK de la [última versión estable](https://github.com/JuanMber/Faro/releases/latest) en Android. Si tienes Faro 1.0, instala la versión 1.1.0 o posterior sobre la anterior una sola vez. No desinstales la aplicación.
+Descarga el APK enlazado en las notas de la [última versión estable](https://github.com/JuanMber/Faro/releases/latest) en Android. Si tienes Faro 1.0, instala la versión 1.1.0 o posterior sobre la anterior una sola vez. No desinstales la aplicación.
 
 A partir de la versión 1.1.0, pulsa **Buscar actualizaciones** en la pantalla principal de Faro cuando no haya un envío activo. Si hay una nueva versión, Android puede pedirte que autorices **Instalar aplicaciones desconocidas** para Faro. Vuelve a la app, pulsa **Descargar e instalar** y confirma **Actualizar** en el instalador de Android. Puedes retirar el permiso después.
 
-Faro consulta GitHub Releases por HTTPS al pulsar el botón. El APK se descarga en la caché privada de la aplicación. Faro verifica el tamaño y el SHA-256 publicado por GitHub, el identificador de la app, la versión y la firma de la instalación actual antes de abrir el instalador. Una consulta sin Internet o con el límite de solicitudes agotado se puede reintentar más tarde. Las transferencias locales siguen funcionando sin Internet.
+Faro consulta el [índice de actualizaciones](https://raw.githubusercontent.com/JuanMber/Faro/updates/latest.json) por HTTPS al pulsar el botón. El APK se descarga en la caché privada de la aplicación. Faro verifica el tamaño y el SHA-256 del índice, el identificador de la app, la versión y la firma de la instalación actual antes de abrir el instalador. Una consulta sin Internet o con el límite de solicitudes agotado se puede reintentar más tarde. Las transferencias locales siguen funcionando sin Internet.
 
 ## Primer envío
 
@@ -55,7 +55,7 @@ Para generar una versión de distribución usa `./gradlew assembleRelease` y fir
 
 1. Incrementa `versionCode` y `versionName` en `app/build.gradle`. Usa tres componentes numéricos para la versión, por ejemplo `1.2.0`.
 2. Ejecuta las pruebas, compila el APK de distribución y fírmalo con la clave original. Comprueba la firma con `apksigner verify --print-certs`.
-3. Sube el código al repositorio y crea una versión estable en GitHub Releases con la etiqueta `v1.2.0` y el APK firmado `Faro-1.2.0.apk`, sustituyendo ambos números por la misma versión. Márcala como la más reciente. Los borradores, las versiones preliminares y los commits sin una versión publicada no se ofrecen en la app.
-4. Comprueba en la API de GitHub que el archivo publicado incluye el campo `digest` con su SHA-256. Verifica la actualización desde la versión anterior en un teléfono Android.
+3. Sube el código a `main`. En la rama independiente `updates`, añade el APK firmado con el nombre `Faro-1.2.0.apk` y actualiza `latest.json` en el mismo commit. Sustituye la versión del ejemplo y conserva los APK anteriores para clientes que tengan el índice en caché. Los campos del JSON son `version` (texto), `size` (bytes) y `sha256` (64 dígitos hexadecimales en minúsculas). La aplicación solo acepta versiones estables numéricas y construye la URL directamente desde la versión.
+4. Publica las notas en GitHub Releases con la etiqueta correspondiente, por ejemplo `v1.2.0`, y enlaza el APK firmado desde la rama `updates`. Verifica la actualización desde la versión anterior en un teléfono Android.
 
 Faro usa ZXing Core para generar códigos QR y AndroidX Core para dar acceso de lectura al APK al instalador. Véase [el aviso de licencia](app/src/main/assets/NOTICE.txt).

@@ -1,6 +1,5 @@
 package dev.juanmber.faro;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -12,8 +11,7 @@ import javax.net.ssl.HttpsURLConnection;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 final class UpdateClient {
-    private static final String REPO = "JuanMber/Faro";
-    private static final String LATEST = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    private static final String BASE = "https://raw.githubusercontent.com/JuanMber/Faro/updates/";
     private static final int MAX_APK = 100 * 1024 * 1024;
     private static final String VERSION = "[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}";
 
@@ -42,71 +40,43 @@ final class UpdateClient {
     static Release parse(String json) throws IOException {
         try {
             JSONObject data = new JSONObject(json);
-            String tag = data.getString("tag_name");
-            if (data.getBoolean("draft") || data.getBoolean("prerelease") || !tag.matches("v" + VERSION))
-                throw new IOException();
-            String version = tag.substring(1);
-            String file = "Faro-" + version + ".apk";
-            String expected = "https://github.com/" + REPO + "/releases/download/" + tag + "/" + file;
-            JSONArray assets = data.getJSONArray("assets");
-            for (int i = 0; i < assets.length(); i++) {
-                JSONObject asset = assets.getJSONObject(i);
-                if (!file.equals(asset.getString("name"))) continue;
-                String digest = asset.getString("digest");
-                long size = asset.getLong("size");
-                if (!expected.equals(asset.getString("browser_download_url"))
-                        || !digest.matches("sha256:[0-9a-f]{64}") || size <= 0 || size > MAX_APK)
-                    throw new IOException();
-                return new Release(version, expected, digest.substring(7), size);
-            }
-            throw new IOException();
+            String version = data.getString("version");
+            String digest = data.getString("sha256");
+            long size = data.getLong("size");
+            if (!version.matches(VERSION) || !digest.matches("[0-9a-f]{64}")
+                    || size <= 0 || size > MAX_APK) throw new IOException();
+            // The manifest cannot redirect the app to an arbitrary host or path.
+            return new Release(version, BASE + "Faro-" + version + ".apk", digest, size);
         } catch (JSONException e) {
             throw new IOException(e);
         }
     }
 
-    static boolean allowed(URL url) {
-        String host = url.getHost();
-        return url.getProtocol().equals("https") && url.getUserInfo() == null
-                && (url.getPort() == -1 || url.getPort() == 443)
-                && (host.equals("api.github.com") || host.equals("github.com")
-                    || host.equals("release-assets.githubusercontent.com")
-                    || host.equals("objects.githubusercontent.com"));
-    }
-
     private static HttpsURLConnection connect(String address) throws IOException {
-        URL url = new URL(address);
-        for (int i = 0; i < 5 && allowed(url); i++) {
-            HttpsURLConnection http = (HttpsURLConnection) url.openConnection();
-            http.setConnectTimeout(12000);
-            http.setReadTimeout(20000);
-            http.setInstanceFollowRedirects(false);
-            http.setUseCaches(false);
-            http.setRequestProperty("User-Agent", "Faro-Android");
-            int code;
-            try {
-                code = http.getResponseCode();
-                if (code == 200) return http;
-                String next = http.getHeaderField("Location");
-                if (code < 300 || code >= 400 || next == null) throw new IOException("HTTP " + code);
-                url = new URL(url, next);
-            } catch (IOException e) {
-                http.disconnect();
-                throw e;
-            }
+        HttpsURLConnection http = (HttpsURLConnection) new URL(address).openConnection();
+        http.setConnectTimeout(12000);
+        http.setReadTimeout(20000);
+        http.setInstanceFollowRedirects(false);
+        http.setUseCaches(false);
+        http.setRequestProperty("User-Agent", "Faro-Android");
+        try {
+            int code = http.getResponseCode();
+            if (code != 200) throw new IOException("HTTP " + code);
+            return http;
+        } catch (IOException e) {
             http.disconnect();
+            throw e;
         }
-        throw new IOException();
     }
 
     static Release latest() throws IOException {
-        HttpsURLConnection http = connect(LATEST);
+        HttpsURLConnection http = connect(BASE + "latest.json");
         try (InputStream in = http.getInputStream()) {
             ByteArrayOutputStream data = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) != -1) {
-                if (data.size() + n > 512 * 1024) throw new IOException();
+                if (data.size() + n > 4096) throw new IOException();
                 data.write(buf, 0, n);
             }
             return parse(new String(data.toByteArray(), UTF_8));
