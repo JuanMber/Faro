@@ -22,7 +22,7 @@ final class TransferServer implements Closeable {
     private final AtomicLong lastUse = new AtomicLong(System.nanoTime());
     final AtomicLong bytes = new AtomicLong();
     final AtomicInteger active = new AtomicInteger();
-    volatile String status = "Esperando al iPad";
+    volatile String status = "Esperando al otro dispositivo";
 
     TransferServer(Inet4Address address, List<SharedFile> files, String template) throws IOException {
         this.files = new ArrayList<>(files);
@@ -83,13 +83,14 @@ final class TransferServer implements Closeable {
             SharedFile f = files.get(i);
             String safe = f.name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                     .replace("\"", "&quot;").replace("'", "&#39;");
-            rows.append("<a class='file' download href='").append(i).append("'><span><bdi>")
+            rows.append("<a class='file' download='").append(safe).append("' href='")
+                .append(i).append("'><span><bdi>")
                 .append(safe).append("</bdi><small>").append(SharedFile.sizeText(f.size))
                 .append("</small></span><strong>Descargar</strong></a>");
         }
         return html.replace("{{count}}", SharedFile.countText(files.size()))
                 .replace("{{zip}}", files.size() > 1 ?
-                        "<a class='all' download href='todos.zip'>Descargar todo en ZIP</a>" : "")
+                        "<a class='all' download='Faro.zip' href='todos.zip'>Descargar todo en ZIP</a>" : "")
                 .replace("{{rows}}", rows);
     }
 
@@ -122,6 +123,12 @@ final class TransferServer implements Closeable {
             String value = lines[i].substring(colon + 1).trim();
             if (lines[i].regionMatches(true, 0, "Host:", 0, 5)) authority = value;
             if (lines[i].regionMatches(true, 0, "Range:", 0, 6)) range = value;
+        }
+        // Some messaging apps omit the last slash. Restore it for relative download links.
+        if (parts.length == 3 && host.equals(authority) && base.equals(parts[1] + "/")
+                && (head || parts[0].equals("GET"))) {
+            headers(out, "302 Found", 0, "Location: " + base + "\r\n");
+            return;
         }
         if (parts.length != 3 || !host.equals(authority) || !parts[1].startsWith(base)) {
             headers(out, "404 Not Found", 0, "");

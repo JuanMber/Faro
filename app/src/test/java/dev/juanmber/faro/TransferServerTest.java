@@ -69,6 +69,46 @@ public class TransferServerTest {
         assertEquals(405, request("0", "POST", null).getResponseCode());
     }
 
+    @Test public void sharedLinkWithoutFinalSlash() throws Exception {
+        String base = new URL(server.url()).getPath();
+        String shortLink = base.substring(0,base.length()-1);
+        HttpURLConnection conn = request(shortLink, "GET", null);
+        conn.setInstanceFollowRedirects(false);
+        assertEquals(302,conn.getResponseCode());
+        assertEquals(base,conn.getHeaderField("Location"));
+        assertArrayEquals(get("",null), get(shortLink,null));
+        assertEquals(404,request(shortLink+"x","GET",null).getResponseCode());
+    }
+
+    @Test public void downloadNamesAndHelpOnMobile() throws Exception {
+        server.close();
+        SharedFile f = new SharedFile("Día de Ana's & Sol.pdf", DATA.length,
+                () -> new ByteArrayInputStream(DATA));
+        server = new TransferServer((Inet4Address)InetAddress.getByName("127.0.0.1"),List.of(f),
+                new String(Files.readAllBytes(Paths.get("src/main/assets/index.html")), UTF_8));
+        String page = new String(get("",null),UTF_8);
+        assertTrue(page.contains("download='Día de Ana&#39;s &amp; Sol.pdf' href='0'"));
+        assertTrue(page.contains("Chrome"));
+        assertTrue(page.contains("Safari"));
+        assertFalse(page.contains("todos.zip"));
+        assertArrayEquals(DATA,get("0",null));
+    }
+
+    @Test public void twoReceiversInOneSession() throws Exception {
+        HttpURLConnection android = request("3","GET","0-4194303");
+        android.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 15) Chrome/133.0 Mobile");
+        try (InputStream a = android.getInputStream()) {
+            assertEquals(206,android.getResponseCode());
+            assertEquals(0,a.read());
+            HttpURLConnection tablet = request("0","GET",null);
+            tablet.setRequestProperty("User-Agent","Mozilla/5.0 (iPad) Safari/605.1.15");
+            try (InputStream b = tablet.getInputStream()) {
+                assertArrayEquals(DATA,b.readAllBytes());
+            }
+            assertEquals(4194303,a.transferTo(OutputStream.nullOutputStream()));
+        }
+    }
+
     @Test public void wholeEmptyAndUnknown() throws Exception {
         assertArrayEquals(DATA, get("0", null));
         assertArrayEquals(DATA, get("1", "3-"));

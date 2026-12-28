@@ -66,7 +66,7 @@ public final class ShareService extends Service {
         startForeground(1, notification());
         bound = wifi(this);
         if (bound == null) {
-            fail("Conecta el móvil y el iPad a la misma Wi-Fi con IPv4 privada.");
+            fail("Conecta ambos dispositivos a la misma Wi-Fi con IPv4 privada.");
             return START_NOT_STICKY;
         }
         int id = ++generation;

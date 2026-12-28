@@ -191,8 +191,8 @@ public final class MainActivity extends Activity {
 
     private void home() {
         add(new CoastView(this), -1, 166, 26);
-        label("Envía a tu iPad", 31, INK, true, 24);
-        label("Conecta ambos dispositivos a la misma Wi-Fi. Elige tus archivos y escanea el QR con la cámara del iPad.", 17, MUTED, false, 10);
+        label("Envía por Wi-Fi", 31, INK, true, 24);
+        label("Conecta los dos dispositivos a la misma Wi-Fi. Elige tus archivos y escanea el QR desde otro Android o un iPad.", 17, MUTED, false, 10);
         if (ShareService.error != null) label(ShareService.error, 15, 0xff9b4324, true, 14);
         if (pending == null) {
             button("Elegir archivos", true, v -> pick());
@@ -206,14 +206,14 @@ public final class MainActivity extends Activity {
                     v -> startActivity(new Intent(this, UpdateActivity.class)));
         }
         label("Solo en redes de confianza", 15, INK, true, 26);
-        label("El enlace es temporal. Quien tenga el QR en tu red podrá descargar la selección. La conexión HTTP no está cifrada.", 14, MUTED, false, 5);
+        label("El enlace es temporal. Quien tenga el enlace en tu red podrá descargar la selección. La conexión HTTP no está cifrada.", 14, MUTED, false, 5);
     }
 
     private void session(TransferServer current) {
-        label("Escanea con el iPad", 27, INK, true, 22);
-        label("Abre Cámara, apunta al QR y toca el enlace para descargar en Safari.", 16, MUTED, false, 7);
+        label("Escanea el QR", 27, INK, true, 22);
+        label("Desde el otro Android o el iPad, apunta la cámara al QR y abre el enlace en el navegador.", 16, MUTED, false, 7);
         ImageView code = new ImageView(this);
-        code.setContentDescription("Código QR de descarga. También puedes copiar el enlace.");
+        code.setContentDescription("Código QR de descarga. También puedes compartir o copiar el enlace.");
         code.setBackground(round(Color.WHITE, 20));
         try {
             int w = SessionQr.WIDTH;
@@ -228,6 +228,7 @@ public final class MainActivity extends Activity {
         status.setGravity(Gravity.CENTER);
         label("Se cierra tras 15 min sin actividad.", 14, MUTED, false, 3).setGravity(Gravity.CENTER);
         button("Finalizar envío", true, v -> stop());
+        button("Compartir enlace", false, v -> shareLink(current));
         button("Copiar enlace", false, v -> {
             ClipData link = ClipData.newPlainText("Faro", current.url());
             if (Build.VERSION.SDK_INT >= 33) {
@@ -245,6 +246,23 @@ public final class MainActivity extends Activity {
             label(f.name + "  ·  " + SharedFile.sizeText(f.size), 15, MUTED, false, 8);
         }
         if (files.size() > 10) label("Y " + (files.size()-10) + " más", 15, MUTED, false, 8);
+    }
+
+    private void shareLink(TransferServer current) {
+        if (current != ShareService.server || current.expired()) {
+            toast("La sesión ha terminado. Crea un nuevo envío.");
+            return;
+        }
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, current.url());
+        Intent chooser = Intent.createChooser(send, "Compartir enlace de Faro");
+        chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{getComponentName()});
+        try {
+            startActivity(chooser);
+        } catch (ActivityNotFoundException e) {
+            toast("Usa Copiar enlace para enviarlo al otro dispositivo.");
+        }
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

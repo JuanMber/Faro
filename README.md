@@ -1,6 +1,6 @@
 # Faro
 
-Pasa documentos, fotos, vídeos y otros archivos desde Android al iPad por la Wi-Fi de casa. En el iPad basta con Cámara, Safari y Archivos. No hace falta una cuenta ni conexión a Internet para transferir archivos locales.
+Pasa documentos, fotos, vídeos y otros archivos desde un Android a otro móvil o tableta Android o a un iPad por Wi-Fi. Solo el dispositivo que envía necesita Faro. El que recibe utiliza su navegador. No hace falta una cuenta ni conexión a Internet para transferir archivos locales.
 
 ## Instalación y actualizaciones
 
@@ -12,12 +12,14 @@ Faro consulta el [índice de actualizaciones](https://raw.githubusercontent.com/
 
 ## Primer envío
 
-1. Instala el APK de Faro en el **Android** (versión 8.0 o posterior). Si Android lo pide, permite instalar aplicaciones desde el navegador o gestor que usaste. Puedes retirar ese permiso al terminar.
-2. Conecta el Android y el iPad a la misma Wi-Fi privada.
+1. Instala el APK de Faro en el **Android que envía** (versión 8.0 o posterior). Si Android lo pide, permite instalar aplicaciones desde el navegador o gestor que usaste. Puedes retirar ese permiso al terminar.
+2. Conecta ambos dispositivos a la misma Wi-Fi privada.
 3. En Faro, pulsa **Elegir archivos**. Mantén pulsado el primero para seleccionar varios. También puedes usar **Compartir → Faro** desde otra aplicación.
-4. Escanea el QR con **Cámara** en el iPad. Abre el enlace en Safari y, si iPadOS lo solicita, permite el acceso a la red local.
-5. Pulsa **Descargar** o **Descargar todo en ZIP** y confirma. Para ver el resultado, abre el botón de descargas de Safari y toca la lupa, o busca **Descargas** en Archivos. Toca el ZIP para extraerlo.
-6. Espera a que Safari termine antes de pulsar **Finalizar envío** en el móvil. Si cierras la sesión antes, se interrumpen también las descargas en curso.
+4. En el dispositivo que recibe, escanea el QR con la cámara o el lector de QR del sistema. Toca el enlace para abrirlo en Chrome, Safari u otro navegador. Si el sistema lo solicita, permite el acceso a la red local.
+5. Pulsa **Descargar** o **Descargar todo en ZIP** y confirma. En Android, abre **Chrome → ⋮ → Descargas** o busca **Descargas** en Archivos o Mis archivos. En el iPad, busca **Descargas** en Safari o en Archivos.
+6. Espera a que todos los dispositivos terminen de descargar antes de pulsar **Finalizar envío**. Puedes usar el mismo QR en varios dispositivos de la red durante una sesión.
+
+Si la cámara no detecta el QR, pulsa **Compartir enlace** en Faro y elige cómo enviar el enlace temporal al otro dispositivo. La aplicación que elijas podrá ver el enlace. Los archivos se descargan directamente desde el móvil por la Wi-Fi. Utiliza el QR si prefieres evitar otras aplicaciones.
 
 ## Qué se comparte
 
@@ -29,7 +31,7 @@ Faro no guarda una copia de la selección ni la sube a un servidor externo. Si e
 
 ## Archivos grandes
 
-La app no impone un máximo de bytes por archivo. Lee por bloques y usa tamaños de 64 bits. Para archivos individuales de tamaño conocido admite solicitudes HTTP Range de un intervalo, si el navegador las utiliza durante la misma sesión. El ZIP se genera sobre la marcha y se descarga de una vez. Para vídeos muy grandes conviene la descarga individual. El espacio libre, el proveedor de archivos, iPadOS, Safari y la estabilidad de la red pueden limitar el envío. Para extraer un ZIP necesitarás espacio también para los archivos extraídos.
+La app no impone un máximo de bytes por archivo. Lee por bloques y usa tamaños de 64 bits. Para archivos individuales de tamaño conocido admite solicitudes HTTP Range de un intervalo, si el navegador las utiliza durante la misma sesión. El ZIP se genera sobre la marcha y se descarga de una vez. Para vídeos muy grandes conviene la descarga individual. El espacio libre, el proveedor de archivos, el sistema operativo, el navegador y la estabilidad de la red pueden limitar el envío. Para extraer un ZIP necesitarás espacio también para los archivos extraídos.
 
 Si el QR no abre la página, revisa que ambos dispositivos estén en la misma red, fuera de la red de invitados. Algunos routers aíslan los dispositivos y algunas VPN bloquean la conexión local. Si el envío se interrumpe, mantén Faro visible, conserva los originales sin cambios y vuelve a descargar. Si el enlace caducó, crea un QR nuevo.
 
@@ -47,7 +49,7 @@ El APK de desarrollo se genera en `app/build/outputs/apk/debug/app-debug.apk`. E
 FARO_BIG_TEST=1 ./gradlew testDebugUnitTest
 ```
 
-Las pruebas cubren la lectura del QR, los permisos del enlace, los rangos, las interrupciones, los archivos sin tamaño conocido, los nombres duplicados y el cierre de sesión. Son pruebas en la JVM. Para validar una versión en dispositivos, prueba un PDF y un vídeo local, comprueba los tamaños en Archivos, abre un ZIP de varios documentos y verifica que el enlace deja de responder al finalizar.
+Las pruebas cubren la lectura del QR, el enlace con y sin barra final, dos receptores en la misma sesión, los rangos, las interrupciones, los archivos sin tamaño conocido, los nombres duplicados y el cierre de sesión. Son pruebas en la JVM. Para validar una versión en dispositivos, prueba un PDF y un vídeo local, comprueba los tamaños en Archivos, abre un ZIP de varios documentos y verifica que el enlace deja de responder al finalizar.
 
 Para generar una versión de distribución usa `./gradlew assembleRelease` y firma el APK con Android Studio o `apksigner`. Conserva la misma clave para actualizar instalaciones existentes. La clave y la contraseña deben mantenerse fuera del repositorio.
 
