@@ -18,6 +18,7 @@ import java.util.concurrent.*;
 import static dev.juanmber.faro.UpdateClient.Release;
 
 public final class UpdateActivity extends Activity {
+    static final String REQUESTED_VERSION = "requestedVersion";
     private static final int SETTINGS = 51;
     private static final int GREEN = 0xff00685d;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -51,8 +52,13 @@ public final class UpdateActivity extends Activity {
                 Release release = UpdateClient.latest();
                 if (UpdateClient.newer(release.version, installed.versionName)) {
                     ui.post(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         update = release;
-                        offer();
+                        String requested = getIntent().getStringExtra(REQUESTED_VERSION);
+                        getIntent().removeExtra(REQUESTED_VERSION);
+                        if (resumed && release.version.equals(requested)
+                                && getPackageManager().canRequestPackageInstalls()) download();
+                        else offer();
                     });
                 } else {
                     ui.post(() -> show("Faro está al día", "Tienes la versión " + installed.versionName

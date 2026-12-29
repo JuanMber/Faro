@@ -11,6 +11,8 @@ import android.widget.*;
 import com.google.zxing.WriterException;
 
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final int INK = 0xff10383e, MUTED = 0xff50666b, GREEN = 0xff00685d, MINT = 0xffd6f1e4;
@@ -23,6 +25,11 @@ public final class MainActivity extends Activity {
     private String previousState;
     private ClipData pending;
     private int tick;
+    private final UpdateNotice notice = new UpdateNotice();
+    private final ExecutorService updates = Executors.newSingleThreadExecutor();
+    private boolean foreground;
+    private LinearLayout banner;
+    private UpdateClient.Release shown;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -138,7 +145,69 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onStart() { super.onStart(); refresh.run(); }
-    @Override protected void onStop() { ui.removeCallbacks(refresh); super.onStop(); }
+    @Override protected void onResume() {
+        super.onResume();
+        foreground = true;
+        notice.resume();
+    }
+
+    @Override protected void onPause() {
+        foreground = false;
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        ui.removeCallbacks(refresh);
+        notice.leave();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        updates.shutdownNow();
+        super.onDestroy();
+    }
+
+    private boolean idle() {
+        return foreground && pending == null && !ShareService.preparing && ShareService.server == null;
+    }
+
+    private void refreshNotice() {
+        if (!idle() || banner == null) return;
+        if (notice.begin(SystemClock.elapsedRealtime())) {
+            updates.execute(() -> {
+                UpdateClient.Release found = null;
+                try { found = UpdateClient.latest(); }
+                catch (java.io.IOException | RuntimeException ignored) {
+                    // Manual checks still report errors and allow retrying.
+                }
+                UpdateClient.Release result = found;
+                ui.post(() -> notice.complete(result, BuildConfig.VERSION_NAME));
+            });
+        }
+        UpdateClient.Release release = notice.visible();
+        if (shown == release) return;
+        shown = release;
+        banner.removeAllViews();
+        if (release == null) {
+            banner.setVisibility(View.GONE);
+            return;
+        }
+        banner.setVisibility(View.VISIBLE);
+        TextView heading = text("Faro " + release.version + " disponible", 19, INK, true);
+        heading.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        banner.addView(heading);
+        TextView detail = text("Nueva versión · " + SharedFile.sizeText(release.size), 15, MUTED, false);
+        detail.setPadding(0, dp(4), 0, dp(12));
+        banner.addView(detail);
+        banner.addView(makeButton("Instalar actualización", true, v -> {
+            if (idle()) startActivity(new Intent(this, UpdateActivity.class)
+                    .putExtra(UpdateActivity.REQUESTED_VERSION, release.version));
+        }), -1, -2);
+        banner.addView(makeButton("Más tarde", false, v -> {
+            notice.dismiss();
+            refreshNotice();
+        }), -1, -2);
+    }
 
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -149,6 +218,8 @@ public final class MainActivity extends Activity {
             if (changed) {
                 displayed = current;
                 previousState = state;
+                banner = null;
+                shown = null;
                 body.removeAllViews();
                 scroll.scrollTo(0,0);
                 body.setKeepScreenOn(current != null);
@@ -162,6 +233,7 @@ public final class MainActivity extends Activity {
                     button("Cancelar", false, v -> stop());
                 } else home();
             }
+            refreshNotice();
             if (changed || tick++ % 5 == 0) {
                 boolean connected = ShareService.wifi(MainActivity.this) != null;
                 network.setText(connected ? "●  Wi-Fi local" : "Sin Wi-Fi privada");
@@ -190,6 +262,14 @@ public final class MainActivity extends Activity {
     }
 
     private void home() {
+        if (pending == null) {
+            banner = new LinearLayout(this);
+            banner.setOrientation(LinearLayout.VERTICAL);
+            banner.setPadding(dp(16), dp(16), dp(16), dp(2));
+            banner.setBackground(round(MINT, 20));
+            banner.setVisibility(View.GONE);
+            add(banner, -1, -2, 18);
+        }
         add(new CoastView(this), -1, 166, 26);
         label("Envía por Wi-Fi", 31, INK, true, 24);
         label("Conecta los dos dispositivos a la misma Wi-Fi. Elige tus archivos y escanea el QR desde otro Android o un iPad.", 17, MUTED, false, 10);
@@ -294,6 +374,10 @@ public final class MainActivity extends Activity {
         return t;
     }
     private void button(String value, boolean primary, View.OnClickListener action) {
+        add(makeButton(value, primary, action), -1, -2, primary ? 21 : 10);
+    }
+
+    private Button makeButton(String value, boolean primary, View.OnClickListener action) {
         Button b = new Button(this);
         b.setAllCaps(false);
         b.setText(value);
@@ -304,6 +388,6 @@ public final class MainActivity extends Activity {
                 round(primary ? GREEN : MINT, 17), null));
         b.setMinHeight(dp(55));
         b.setOnClickListener(action);
-        add(b,-1,-2,primary ? 21 : 10);
+        return b;
     }
 }

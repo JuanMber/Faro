@@ -6,9 +6,11 @@ Pasa documentos, fotos, vídeos y otros archivos desde un Android a otro móvil 
 
 Descarga el APK enlazado en las notas de la [última versión estable](https://github.com/JuanMber/Faro/releases/latest) en Android. Si tienes Faro 1.0, instala la versión 1.1.0 o posterior sobre la anterior una sola vez. No desinstales la aplicación.
 
-A partir de la versión 1.1.0, pulsa **Buscar actualizaciones** en la pantalla principal de Faro cuando no haya un envío activo. Si hay una nueva versión, Android puede pedirte que autorices **Instalar aplicaciones desconocidas** para Faro. Vuelve a la app, pulsa **Descargar e instalar** y confirma **Actualizar** en el instalador de Android. Puedes retirar el permiso después.
+Desde Faro 1.3.0, la pantalla principal muestra un aviso cuando hay una versión más reciente. Pulsa **Instalar actualización** para descargarla o **Más tarde** para ocultar el aviso hasta que vuelvas a abrir la app o aparezca una versión posterior. El aviso se oculta durante los envíos. No hace falta activar notificaciones del sistema.
 
-Faro consulta el [índice de actualizaciones](https://raw.githubusercontent.com/JuanMber/Faro/updates/latest.json) por HTTPS al pulsar el botón. El APK se descarga en la caché privada de la aplicación. Faro verifica el tamaño y el SHA-256 del índice, el identificador de la app, la versión y la firma de la instalación actual antes de abrir el instalador. Una consulta sin Internet o con el límite de solicitudes agotado se puede reintentar más tarde. Las transferencias locales siguen funcionando sin Internet.
+Si usas Faro 1.1 o 1.2, pulsa **Buscar actualizaciones** una vez para obtener esta función. La opción manual sigue disponible. Si hay una nueva versión, Android puede pedirte que autorices **Instalar aplicaciones desconocidas** para Faro. Vuelve a la app, pulsa **Descargar e instalar** y confirma **Actualizar** en el instalador de Android. Puedes retirar el permiso después.
+
+Faro consulta el [índice de actualizaciones](https://raw.githubusercontent.com/JuanMber/Faro/updates/latest.json) por HTTPS al abrir la pantalla principal, al volver a ella y cada cinco minutos mientras esté visible sin envíos activos. También puedes buscar actualizaciones a mano. Solo se descarga el APK si lo solicitas. El APK se descarga en la caché privada de la aplicación. Faro verifica el tamaño y el SHA-256 del índice, el identificador de la app, la versión y la firma de la instalación actual antes de abrir el instalador. Una consulta sin Internet o con el límite de solicitudes agotado se puede reintentar más tarde. Las transferencias locales siguen funcionando sin Internet.
 
 ## Primer envío
 
