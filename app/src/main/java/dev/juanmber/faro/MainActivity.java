@@ -221,6 +221,8 @@ public final class MainActivity extends Activity {
                 banner = null;
                 shown = null;
                 body.removeAllViews();
+                boolean homeScreen = current == null && !ShareService.preparing && pending == null;
+                body.setPadding(body.getPaddingLeft(), dp(20), body.getPaddingRight(), dp(homeScreen ? 18 : 30));
                 scroll.scrollTo(0,0);
                 body.setKeepScreenOn(current != null);
                 if (current != null) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -287,23 +289,35 @@ public final class MainActivity extends Activity {
         }
         label("Solo en redes de confianza", 15, INK, true, 26);
         label("El enlace es temporal. Quien tenga el enlace en tu red podrá descargar la selección. La conexión HTTP no está cifrada.", 14, MUTED, false, 5);
-        if (pending == null) {
-            ImageButton studio = new ImageButton(this);
-            studio.setBackgroundResource(android.R.drawable.list_selector_background);
-            studio.setImageResource(R.drawable.astravon);
-            studio.setPadding(0, 0, 0, 0);
-            studio.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            studio.setContentDescription("Visitar Astravon Studio en el navegador");
-            studio.setOnClickListener(v -> {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://astravonstudio.com/")));
-                } catch (ActivityNotFoundException e) {
-                    toast("No hay navegador disponible");
-                }
-            });
-            add(studio, 168, 52, 24);
-            ((LinearLayout.LayoutParams) studio.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
-        }
+        if (pending == null) addStudioSeal();
+    }
+
+    private void addStudioSeal() {
+        // Keep the focus outline outside the original 168 × 52 dp artwork.
+        FrameLayout frame = new FrameLayout(this);
+        int inset = dp(6);
+        frame.setPadding(inset, inset, inset, inset);
+        ImageButton studio = new ImageButton(this);
+        studio.setBackground(null);
+        studio.setImageResource(R.drawable.astravon);
+        studio.setPadding(0, 0, 0, 0);
+        studio.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        studio.setContentDescription("Visitar Astravon Studio en el navegador");
+        studio.setFocusable(true);
+        studio.setOnFocusChangeListener((v, focused) -> {
+            GradientDrawable outline = round(Color.TRANSPARENT, 20);
+            if (focused) outline.setStroke(dp(3), 0xff00694b);
+            frame.setBackground(outline);
+        });
+        studio.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://astravonstudio.com/")));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                toast("No hay navegador disponible");
+            }
+        });
+        frame.addView(studio, dp(168), dp(52));
+        add(frame, -2, -2, 18);
     }
 
     private void session(TransferServer current) {

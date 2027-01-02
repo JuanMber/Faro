@@ -6,12 +6,12 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7f2;color:#12383e;font:17px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
-main{width:min(680px,92%);margin:clamp(24px,8vh,100px) auto}
+main{width:min(680px,92%);margin:clamp(24px,8vh,100px) auto 24px}
 header,.file{display:flex;align-items:center;justify-content:space-between;gap:14px}
 header{margin-bottom:36px;font-size:26px;font-weight:750;letter-spacing:-1px}
 header span{font-size:14px;letter-spacing:0;padding:7px 14px;border-radius:20px;background:#d6f1e4;color:#116256}
 section{position:relative;overflow:hidden;padding:32px;background:#103e44;color:#fff;border-radius:28px;margin-bottom:18px}
-svg{position:absolute;height:100%;right:0;bottom:0}
+section svg{position:absolute;height:100%;right:0;bottom:0}
 h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1.6px;margin:6px 0 0}
 section span{color:#8fe8cd;font-size:13px;font-weight:700;letter-spacing:1.75px}
 a{display:block;color:inherit;text-decoration:none}
@@ -21,7 +21,7 @@ small,p,details{display:block;color:#50666b;font-weight:400;font-size:15px}
 small{margin-top:4px}
 strong,.all{padding:12px 20px;border-radius:14px;text-align:center;background:#00685d;color:white;font-size:16px;font-weight:600}
 .all{padding:16px;margin-bottom:18px}
-a:active,a:hover{filter:brightness(.93)}
+:is(.file,.all):active,:is(.file,.all):hover{filter:brightness(.93)}
 p{margin:18px 4px 12px}
 details{margin:0 4px}
 summary{font-weight:600;color:#00685d;padding:10px 0;cursor:pointer}
@@ -32,7 +32,7 @@ details p{margin:0 0 8px}
   section{padding:20px}
   h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.8px;overflow-wrap:anywhere}
   section span{font-size:11px;letter-spacing:1px}
-  svg{max-width:36%;height:auto}
+  section svg{max-width:36%;height:auto}
   section span,h1{display:block;max-width:67%}
   .file{padding:16px;gap:10px;font-size:16px}
   strong{padding:12px;font-size:14px}
@@ -53,7 +53,6 @@ details p{margin:0 0 8px}
 @media (hover: hover) {
   .astravon-studio:hover { box-shadow: 0 0 0 2px #6fd991, 0 5px 16px #081e1726; }
 }
-.astravon-studio svg { position:static; max-width:100%; }
 </style>
 <main>
 <header>Faro<span>● &nbsp;Wi-Fi local</span></header>
@@ -78,11 +77,12 @@ details p{margin:0 0 8px}
 <p><b>iPad</b> · Abre las descargas de Safari o busca la carpeta Descargas en Archivos.</p>
 <p>Si descargaste un ZIP, ábrelo desde Archivos para extraer su contenido.</p>
 </details>
-<a class="astravon-studio" href="https://astravonstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar Astravon Studio (se abre en otra pestaña)"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="52" viewBox="0 0 1680 520" role="img" aria-label="Astravon Studio">
+<a class="astravon-studio" href="https://astravonstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar Astravon Studio en otra pestaña"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="52" viewBox="0 0 1680 520" role="img" aria-label="Astravon Studio">
 <title>Astravon Studio</title>
 <rect width="1680" height="520" rx="140" fill="#081E17"/>
 <g transform="translate(48 33)"><path transform="translate(56 56) scale(1)" fill="#6FD991" fill-rule="evenodd" d="M0 342 L70 67 L176 0 L264 342 Z M76 235 L100 142 L164 102 L152 197 Z"/><g transform="translate(392 142) scale(0.88)" fill="#6FD991"><path transform="translate(0 0)" d="M0 100 L53 0 H78 L132 100 H102 L92 80 H39 L29 100 Z M50 58 H81 L65.5 28 Z" fill-rule="evenodd"/><path transform="translate(151 0)" d="M108 8 V28 Q83 21 41 21 Q23 21 23 32 Q23 42 39 42 H74 Q111 42 111 71 Q111 100 76 100 H0 V78 H73 Q88 78 88 68 Q88 60 72 60 H33 Q0 60 0 30 Q0 0 34 0 H70 Q94 0 108 8 Z" fill-rule="evenodd"/><path transform="translate(278 0)" d="M0 0 H104 V22 H64 V100 H40 V22 H0 Z" fill-rule="evenodd"/><path transform="translate(401 0)" d="M0 0 H65 Q102 0 102 35 Q102 60 79 66 L118 100 H86 L50 66 H23 V100 H0 Z M23 22 H64 Q80 22 80 35 Q80 45 64 45 H23 Z" fill-rule="evenodd"/><path transform="translate(538 0)" d="M0 100 L53 0 H78 L132 100 H102 L92 80 H39 L29 100 Z M50 58 H81 L65.5 28 Z" fill-rule="evenodd"/><path transform="translate(638.5036 0)" d="M0 0 H28 L66 72 L104 0 H132 L79 100 H53 Z" fill-rule="evenodd"/><path transform="translate(778.151 0)" d="M40 0 H76 Q116 0 116 40 V60 Q116 100 76 100 H40 Q0 100 0 60 V40 Q0 0 40 0 Z M40 22 Q23 22 23 40 V60 Q23 78 40 78 H76 Q93 78 93 60 V40 Q93 22 76 22 Z" fill-rule="evenodd"/><path transform="translate(913.151 0)" d="M0 0 H28 L96 70 V0 H120 V100 H93 L24 31 V100 H0 Z" fill-rule="evenodd"/></g><g transform="translate(547.2456 274) scale(0.3784)" fill="#6FD991"><path transform="translate(0 0)" d="M108 8 V28 Q83 21 41 21 Q23 21 23 32 Q23 42 39 42 H74 Q111 42 111 71 Q111 100 76 100 H0 V78 H73 Q88 78 88 68 Q88 60 72 60 H33 Q0 60 0 30 Q0 0 34 0 H70 Q94 0 108 8 Z" fill-rule="evenodd"/><path transform="translate(311.8279 0)" d="M0 0 H104 V22 H64 V100 H40 V22 H0 Z" fill-rule="evenodd"/><path transform="translate(616.6558 0)" d="M0 0 H20 V59 Q20 79 42 79 H69 Q91 79 91 59 V0 H111 V62 Q111 100 70 100 H41 Q0 100 0 62 Z" fill-rule="evenodd"/><path transform="translate(928.4837 0)" d="M0 0 H63 Q114 0 114 44 V56 Q114 100 63 100 H0 Z M21 21 V79 H61 Q91 79 91 56 V44 Q91 21 61 21 Z" fill-rule="evenodd"/><path transform="translate(1243.3116 0)" d="M0 0 H22 V100 H0 Z" fill-rule="evenodd"/><path transform="translate(1466.1395 0)" d="M40 0 H76 Q116 0 116 40 V60 Q116 100 76 100 H40 Q0 100 0 60 V40 Q0 0 40 0 Z M40 22 Q23 22 23 40 V60 Q23 78 40 78 H76 Q93 78 93 60 V40 Q93 22 76 22 Z" fill-rule="evenodd"/></g></g>
 <path d="M1424 320L1544 200M1434 200H1544V310" fill="none" stroke="#6FD991" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></a>
+</svg>
+</a>
 </main>
 </html>
