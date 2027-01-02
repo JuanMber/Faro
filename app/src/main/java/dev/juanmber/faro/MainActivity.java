@@ -287,6 +287,23 @@ public final class MainActivity extends Activity {
         }
         label("Solo en redes de confianza", 15, INK, true, 26);
         label("El enlace es temporal. Quien tenga el enlace en tu red podrá descargar la selección. La conexión HTTP no está cifrada.", 14, MUTED, false, 5);
+        if (pending == null) {
+            ImageButton studio = new ImageButton(this);
+            studio.setBackgroundResource(android.R.drawable.list_selector_background);
+            studio.setImageResource(R.drawable.astravon);
+            studio.setPadding(0, 0, 0, 0);
+            studio.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            studio.setContentDescription("Visitar Astravon Studio en el navegador");
+            studio.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://astravonstudio.com/")));
+                } catch (ActivityNotFoundException e) {
+                    toast("No hay navegador disponible");
+                }
+            });
+            add(studio, 168, 52, 24);
+            ((LinearLayout.LayoutParams) studio.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+        }
     }
 
     private void session(TransferServer current) {
